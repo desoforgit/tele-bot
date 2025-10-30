@@ -10,7 +10,9 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from bot.config import BotSettings
+from bot.database import close_pool, create_pool
 from bot.handlers import register_handlers
+from bot.middleware import DbMiddleware
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,7 +30,10 @@ async def main() -> None:
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
 
+    pool = await create_pool(settings.database_url)
+
     dispatcher = Dispatcher()
+    dispatcher.update.middleware(DbMiddleware(pool))
     register_handlers(dispatcher)
 
     logger.info("Starting bot polling")
@@ -37,6 +42,8 @@ async def main() -> None:
     except Exception:  # pragma: no cover - defensive programming
         logger.exception("Bot polling stopped due to an unexpected error")
         raise
+    finally:
+        await close_pool(pool)
 
 
 if __name__ == "__main__":
