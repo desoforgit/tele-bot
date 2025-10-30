@@ -15,6 +15,7 @@ async def handle_start(message: Message) -> None:
     await message.answer(
         (
             f"Hello, {user_full_name}! 👋\n"
-            "I'm a basic Telegram bot powered by aiogram 3.22.0."
+            "I'm a basic Telegram bot powered by aiogram 3.22.0.\n\n"
+            "Try /language to select your preferred language."
         )
     )
